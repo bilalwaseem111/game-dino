@@ -1,0 +1,335 @@
+<!doctype html>
+
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dino Runner - Made by Bilal Waseem</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg-1: #0a0a0a;
+      --bg-2: #1c1c1c;
+      --bg-3: #2e2e2e;
+      --panel: rgba(255,255,255,0.05);
+      --accent: #00ff9d;
+      --accent-2: #39c6ff;
+      --muted: #cfd2d6;
+      --ground: #111;
+      --dino: #00e676;
+      --hit: #ff5252;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0}
+    body{
+      font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,Helvetica;
+      background: linear-gradient(135deg,var(--bg-1),var(--bg-2),var(--bg-3));
+      background-size:400% 400%;
+      animation: gradientBG 15s ease infinite;
+      display:flex;align-items:center;justify-content:center;padding:28px;color:var(--muted);
+      -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+    }
+    @keyframes gradientBG{
+      0%{background-position:0% 50%}
+      50%{background-position:100% 50%}
+      100%{background-position:0% 50%}
+    }
+    .wrap{
+      width:980px;max-width:96vw;
+      background:var(--panel);
+      backdrop-filter:blur(10px);
+      border-radius:20px;
+      box-shadow:0 15px 45px rgba(0,0,0,0.7);
+      padding:20px;display:flex;gap:20px;align-items:flex-start;
+      animation:fadeIn 1s ease both;
+    }
+    @keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+    .left{flex:1 1 640px;min-width:320px;display:flex;flex-direction:column;gap:14px}
+    header{display:flex;align-items:center;justify-content:space-between}
+    h1{
+      margin:0;
+      font-size:36px;
+      background:linear-gradient(90deg,var(--accent),var(--accent-2));
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      font-weight:900;
+      letter-spacing:1.2px;
+      text-transform:uppercase;
+      animation:glowText 2s ease-in-out infinite alternate;
+    }
+    @keyframes glowText{
+      from{text-shadow:0 0 10px var(--accent);}
+      to{text-shadow:0 0 25px var(--accent-2);}
+    }
+    .controls{display:flex;gap:10px;align-items:center}
+    .btn{
+      background:linear-gradient(180deg,var(--accent),var(--accent-2));
+      color:#fff;border:none;padding:10px 18px;border-radius:14px;font-weight:700;cursor:pointer;
+      box-shadow:0 8px 30px rgba(0,0,0,0.5);transition:transform .15s ease, box-shadow .15s ease;
+    }
+    .btn:hover{transform:translateY(-4px)}
+    .btn.secondary{
+      background:transparent;
+      border:2px solid rgba(255,255,255,0.15);
+      color:var(--muted);font-weight:700
+    }
+    .canvas-wrap{
+      background:linear-gradient(180deg, rgba(0,0,0,0.35), rgba(0,0,0,0.25));
+      border-radius:14px;
+      padding:14px;
+      border:1px solid rgba(255,255,255,0.08)
+    }
+    canvas{
+      display:block;width:100%;height:auto;
+      border-radius:10px;
+      background:transparent;
+      touch-action:none
+    }
+    .right{width:280px;min-width:220px;display:flex;flex-direction:column;gap:14px}
+    .panel{
+      background:rgba(255,255,255,0.05);
+      padding:14px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,0.08);
+      box-shadow:inset 0 0 15px rgba(0,255,157,0.08);
+    }
+    .score{
+      font-size:30px;
+      color:var(--accent);
+      font-weight:900;
+      text-align:center;
+      text-shadow:0 0 12px rgba(0,255,157,0.4)
+    }
+    .muted{font-size:14px;color:var(--muted)}
+    .footer{
+      font-size:23px;
+      color:#fff;
+      text-align:center;
+      padding-top:12px;
+      font-weight:900;
+      letter-spacing:1.2px;
+      text-transform:uppercase;
+      text-shadow:0 0 12px var(--accent-2),0 0 25px var(--accent);
+      animation:footerGlow 2s infinite alternate;
+    }
+    @keyframes footerGlow{
+      from{text-shadow:0 0 12px var(--accent);}
+      to{text-shadow:0 0 28px var(--accent-2);}
+    }
+    .legend{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .kbd{
+      background:var(--accent-2);
+      padding:6px 10px;
+      border-radius:8px;
+      font-weight:700;
+      color:#fff;
+      font-size:13px;
+      box-shadow:0 0 8px rgba(57,198,255,0.6);
+    }
+    .note{font-size:14px;color:var(--muted);line-height:1.5}
+    .small{font-size:12px;color:var(--muted)}
+    @media (max-width:880px){
+      .wrap{flex-direction:column}
+      .right{width:100%}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" role="main">
+    <div class="left">
+      <header>
+        <h1>Dino Runner</h1>
+        <div class="controls" role="toolbar" aria-label="Game controls">
+          <button id="startBtn" class="btn" aria-pressed="false">Start</button>
+          <button id="pauseBtn" class="btn secondary" aria-pressed="false">Pause</button>
+          <button id="restartBtn" class="btn secondary">Restart</button>
+        </div>
+      </header>
+
+
+  <div class="canvas-wrap panel" aria-hidden="false">
+    <canvas id="game" width="900" height="220" role="img" aria-label="Dino runner game"></canvas>
+  </div>
+
+  <div class="panel note" aria-live="polite">
+    <div class="legend">
+      <div class="kbd">Space</div>
+      <div class="kbd">Up</div>
+      <div class="kbd">Down</div>
+    </div>
+    <div style="height:8px"></div>
+    Use Space/Up to jump, Down to duck, or tap/click the game area on mobile. The dark glowing theme keeps it eye-catching and modern.
+  </div>
+
+  <div class="footer" id="madeBy">Made by Bilal Waseem</div>
+</div>
+
+<aside class="right" aria-label="Game stats and info">
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div class="muted">Best Score</div>
+        <div id="best" class="score">0</div>
+      </div>
+      <div>
+        <div class="muted">Current</div>
+        <div id="score" class="score">0</div>
+      </div>
+    </div>
+  </div>
+
+  
+
+  <div class="panel">
+    <div class="muted">How it works</div>
+    <ol style="padding-left:16px;margin:8px 0;color:var(--muted)">
+      <li>Start then jump to avoid obstacles.</li>
+      <li>Score increases over time; speed ramps up.</li>
+      <li>Touch controls supported for mobile.</li>
+    </ol>
+  </div>
+</aside>
+```
+
+  </div>
+
+  <script>
+    /* (Game JavaScript remains the same as your file) */
+    (function(){
+      const canvas = document.getElementById('game');
+      const ctx = canvas.getContext('2d');
+      const CSS_W = parseInt(canvas.getAttribute('width')) || 900;
+      const CSS_H = parseInt(canvas.getAttribute('height')) || 220;
+      const DPR = Math.max(1, window.devicePixelRatio || 1);
+      canvas.width = CSS_W * DPR;
+      canvas.height = CSS_H * DPR;
+      canvas.style.width = '100%';
+      canvas.style.height = 'auto';
+      ctx.setTransform(DPR,0,0,DPR,0,0);
+
+      const startBtn = document.getElementById('startBtn');
+      const pauseBtn = document.getElementById('pauseBtn');
+      const restartBtn = document.getElementById('restartBtn');
+      const scoreEl = document.getElementById('score');
+      const bestEl = document.getElementById('best');
+
+      let running = false, paused = false, gameOver = false;
+      let speed = 4, gravity = 0.9;
+      const groundY = CSS_H - 40;
+      let obstacles = [], clouds = [], particles = [];
+      let frame = 0, score = 0, best = parseInt(localStorage.getItem('dino_best')||'0',10)||0;
+      bestEl.textContent = best;
+
+      const dino = {x:48,y:groundY-44,w:44,h:44,vy:0,vyMax:-14,onGround:true,ducking:false};
+
+      function rand(min,max){ return Math.random()*(max-min)+min }
+
+      function roundRect(ctx,x,y,w,h,r=6){
+        ctx.beginPath();
+        ctx.moveTo(x+r,y);
+        ctx.lineTo(x+w-r,y);
+        ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+        ctx.lineTo(x+w,y+h-r);
+        ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+        ctx.lineTo(x+r,y+h);
+        ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+        ctx.lineTo(x,y+r);
+        ctx.quadraticCurveTo(x,y,x+r,y);
+        ctx.closePath();
+      }
+
+      function spawnObstacle(){
+        const h = Math.floor(rand(26,46));
+        obstacles.push({x:CSS_W+20,y:groundY-h,w:22,h:h,passed:false});
+      }
+      function spawnCloud(){
+        clouds.push({x:CSS_W+rand(0,200),y:rand(20,90),w:rand(48,120),speed:rand(0.4,1.2)});
+      }
+
+      function reset(){
+        obstacles=[]; clouds=[]; particles=[];
+        frame=0; score=0; speed=4;
+        dino.y=groundY-dino.h; dino.vy=0; dino.onGround=true; dino.ducking=false;
+        running=false; paused=false; gameOver=false;
+        scoreEl.textContent='0'; pauseBtn.textContent='Pause';
+      }
+      function start(){
+        if(gameOver) reset();
+        if(!running){ running=true; paused=false; requestAnimationFrame(loop); }
+      }
+      function restart(){ reset(); start(); }
+      function togglePause(){
+        if(!running) return;
+        paused=!paused; pauseBtn.textContent=paused?'Resume':'Pause';
+        if(!paused) requestAnimationFrame(loop);
+      }
+
+      function hitTest(ob){
+        return (dino.x+dino.w>ob.x && dino.x<ob.x+ob.w && dino.y+dino.h>ob.y && dino.y<ob.y+ob.h);
+      }
+
+      function drawDino(x,y,w,h){
+        ctx.fillStyle= getComputedStyle(document.documentElement).getPropertyValue('--dino').trim();
+        roundRect(ctx,x,y,w,h,8); ctx.fill();
+        ctx.fillStyle='#111'; ctx.beginPath();
+        ctx.arc(x+w*0.7,y+h*0.32,Math.max(2,w*0.06),0,Math.PI*2); ctx.fill();
+      }
+
+      function loop(){
+        if(!running||paused) return;
+        frame++; ctx.clearRect(0,0,CSS_W,CSS_H);
+
+        if(frame%140===0) spawnCloud();
+        if(frame%Math.max(60,120-Math.floor(score/30))===0) spawnObstacle();
+
+        ctx.fillStyle= getComputedStyle(document.documentElement).getPropertyValue('--ground').trim();
+        ctx.fillRect(0,groundY,CSS_W,40);
+
+        dino.vy+=gravity*0.6;
+        dino.y+=dino.vy;
+        if(dino.y>=groundY-dino.h){ dino.y=groundY-dino.h; dino.vy=0; dino.onGround=true; }
+
+        drawDino(dino.x,dino.y,dino.w,dino.h);
+
+        for(let i=obstacles.length-1;i>=0;i--){
+          const ob=obstacles[i]; ob.x-=speed;
+          ctx.fillStyle='rgba(0,255,157,0.95)';
+          roundRect(ctx,ob.x,ob.y,ob.w,ob.h,6); ctx.fill();
+          if(ob.x+ob.w<-40) obstacles.splice(i,1);
+          if(!ob.passed&&ob.x+ob.w<dino.x){ ob.passed=true; score+=10; if(score>best){best=score;localStorage.setItem('dino_best',best);} }
+          if(hitTest(ob)){ running=false; gameOver=true; showGameOver(); return; }
+        }
+
+        speed+=0.0015; score+=0.12;
+        scoreEl.textContent=Math.floor(score); bestEl.textContent=best;
+        requestAnimationFrame(loop);
+      }
+
+      function showGameOver(){
+        ctx.fillStyle='rgba(0,0,0,0.7)'; ctx.fillRect(CSS_W/2-180,CSS_H/2-48,360,96);
+        ctx.fillStyle='#fff'; ctx.font='20px Inter'; ctx.textAlign='center';
+        ctx.fillText('Game Over',CSS_W/2,CSS_H/2-6);
+        ctx.font='14px Inter'; ctx.fillText('Press Restart or Space to play again',CSS_W/2,CSS_H/2+18);
+      }
+
+      function jump(){ if(dino.onGround){ dino.vy=dino.vyMax; dino.onGround=false; } }
+
+      window.addEventListener('keydown',e=>{
+        if(e.code==='Space'||e.code==='ArrowUp'){ e.preventDefault(); if(gameOver){restart();return;} if(!running)start(); jump(); }
+      });
+      window.addEventListener('keyup',e=>{ if(e.code==='ArrowDown') dino.ducking=false; });
+      canvas.addEventListener('mousedown',()=>{ if(gameOver){restart();return;} if(!running)start(); jump(); });
+      canvas.addEventListener('touchstart',e=>{ e.preventDefault(); if(gameOver){restart();return;} if(!running)start(); jump(); },{passive:false});
+
+      startBtn.addEventListener('click',start);
+      restartBtn.addEventListener('click',restart);
+      pauseBtn.addEventListener('click',togglePause);
+
+      for(let i=0;i<4;i++) spawnCloud();
+    })();
+  </script>
+
+</body>
+</html>
